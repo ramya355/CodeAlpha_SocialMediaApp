@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PULSE — Social</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@300;400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.0.0/tabler-icons.min.css">
+<style>
+:root{
+  --ink:#0d0d0d;--paper:#141414;--card:#1a1a1a;--lift:#222;
+  --border:#2e2e2e;--acid:#d4f500;--acid2:#b8d400;--red:#ff3b3b;
+  --muted:#555;--dim:#888;--text:#e8e8e0;--text2:#999;--r:2px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--ink);color:var(--text);font-family:'IBM Plex Mono',monospace;font-size:13px;line-height:1.6;min-height:100vh}
+::selection{background:var(--acid);color:#000}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:var(--ink)}
+::-webkit-scrollbar-thumb{background:var(--border)}
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");pointer-events:none;z-index:9999;opacity:.5}
+
+/* AUTH */
+#auth-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:2rem;background:var(--ink)}
+.auth-container{width:100%;max-width:400px}
+.auth-wordmark{font-family:'Bebas Neue',sans-serif;font-size:80px;letter-spacing:4px;line-height:1;color:var(--acid);margin-bottom:4px}
+.auth-tagline{font-size:11px;color:var(--muted);letter-spacing:3px;text-transform:uppercase;margin-bottom:2.5rem;border-left:3px solid var(--acid);padding-left:10px}
+.auth-panel{background:var(--card);border:1px solid var(--border);padding:2rem}
+.auth-tab-row{display:flex;margin-bottom:1.5rem;border-bottom:1px solid var(--border)}
+.auth-tab{flex:1;padding:8px;text-align:center;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;transition:all .15s;font-family:'IBM Plex Mono',monospace}
+.auth-tab.active{color:var(--acid);border-bottom-color:var(--acid)}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
+.field input{width:100%;background:var(--lift);border:1px solid var(--border);color:var(--text);font-family:'IBM Plex Mono',monospace;font-size:13px;padding:10px 12px;outline:none;transition:border-color .15s}
+.field input:focus{border-color:var(--acid)}
+.auth-submit{width:100%;margin-top:1rem;background:var(--acid);color:#000;border:none;font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:3px;padding:10px;cursor:pointer;transition:background .15s}
+.auth-submit:hover{background:var(--acid2)}
+.auth-err{font-size:11px;color:var(--red);margin-top:8px;min-height:14px}
+.auth-switch-row{margin-top:14px;text-align:center;font-size:11px;color:var(--muted)}
+.auth-switch-row a{color:var(--acid);cursor:pointer}
+.demo-hint{margin-top:12px;padding:10px;border:1px dashed var(--border);font-size:11px;color:var(--muted);line-height:1.8}
+.demo-hint b{color:var(--text)}
+
+/* APP SHELL */
+#app{display:none}
+.topbar{position:sticky;top:0;z-index:50;background:rgba(13,13,13,.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 1.5rem;height:56px;gap:1.5rem}
+.topbar-logo{font-family:'Bebas Neue',sans-serif;font-size:32px;letter-spacing:3px;color:var(--acid);flex-shrink:0}
+.topbar-nav{display:flex;gap:4px;flex:1}
+.tbn{background:none;border:none;color:var(--muted);cursor:pointer;padding:6px 10px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;transition:color .15s;display:flex;align-items:center;gap:6px;border-bottom:2px solid transparent}
+.tbn:hover{color:var(--text)}
+.tbn.active{color:var(--acid);border-bottom-color:var(--acid)}
+.tbn i{font-size:16px}
+.topbar-right{display:flex;align-items:center;gap:10px;margin-left:auto}
+.av{border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0}
+
+/* LAYOUT */
+.layout{display:grid;grid-template-columns:190px 1fr 220px;max-width:1200px;margin:0 auto}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.left-rail,.right-rail{display:none}}
+.left-rail{border-right:1px solid var(--border);padding:1.5rem 1rem;position:sticky;top:56px;height:calc(100vh - 56px);overflow-y:auto}
+.right-rail{border-left:1px solid var(--border);padding:1.5rem 1rem;position:sticky;top:56px;height:calc(100vh - 56px);overflow-y:auto}
+.rail-label{font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.rail-user{display:flex;align-items:center;gap:8px;padding:6px 8px;cursor:pointer;transition:background .1s;margin-bottom:2px}
+.rail-user:hover{background:var(--lift)}
+.rail-uname{font-size:11px;color:var(--text)}
+.follow-pill{margin-left:auto;font-size:9px;letter-spacing:1px;padding:3px 8px;border:1px solid var(--border);background:none;color:var(--acid);cursor:pointer;font-family:'IBM Plex Mono',monospace;transition:all .15s}
+.follow-pill:hover{background:var(--acid);color:#000}
+.follow-pill.following{color:var(--muted);border-color:var(--border)}
+.trend-item{padding:8px 0;border-bottom:1px solid var(--border);cursor:pointer}
+.trend-item:last-child{border-bottom:none}
+.trend-tag{font-size:12px;font-weight:700;color:var(--acid)}
+.trend-count{font-size:10px;color:var(--muted);margin-top:2px}
+
+/* FEED */
+.feed{padding:1.5rem 2rem}
+.compose-block{background:var(--card);border:1px solid var(--border);margin-bottom:12px;overflow:hidden}
+.compose-hdr{background:var(--lift);padding:9px 14px;border-bottom:1px solid var(--border);font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:8px}
+.compose-hdr b{color:var(--acid)}
+.compose-ta{width:100%;background:var(--lift);border:none;border-bottom:1px solid var(--border);color:var(--text);font-family:'IBM Plex Mono',monospace;font-size:13px;padding:12px 14px;resize:none;min-height:80px;outline:none;line-height:1.6;transition:background .15s}
+.compose-ta:focus{background:#252525}
+.compose-footer{padding:8px 14px;display:flex;justify-content:space-between;align-items:center}
+.char-count{font-size:10px;color:var(--muted)}
+.tx-btn{background:var(--acid);color:#000;border:none;font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:2px;padding:6px 20px;cursor:pointer;transition:background .15s;display:flex;align-items:center;gap:6px}
+.tx-btn:hover{background:var(--acid2)}
+.tx-btn i{font-size:16px}
+
+/* POST CARD */
+.post{background:var(--card);border:1px solid var(--border);margin-bottom:1px;overflow:hidden;animation:slideUp .3s ease both}
+@keyframes slideUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.post-meta{display:flex;align-items:center;gap:10px;padding:11px 14px;border-bottom:1px solid var(--border)}
+.post-user{flex:1;display:flex;align-items:center;gap:10px;cursor:pointer}
+.post-user:hover .post-handle{color:var(--acid)}
+.post-handle{font-size:12px;font-weight:700;transition:color .15s}
+.post-ts{font-size:10px;color:var(--muted)}
+.post-body{padding:14px;font-size:13px;line-height:1.75;border-bottom:1px solid var(--border)}
+.accent-bar{height:2px}
+.post-actions{display:flex;align-items:center;padding:6px 14px;gap:4px}
+.act-btn{background:none;border:none;color:var(--muted);cursor:pointer;padding:6px 10px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:1px;display:flex;align-items:center;gap:5px;transition:color .15s}
+.act-btn:hover{color:var(--text)}
+.act-btn.liked{color:var(--red)}
+.act-btn.liked i{animation:heartPop .25s ease}
+@keyframes heartPop{0%{transform:scale(1)}50%{transform:scale(1.5)}100%{transform:scale(1)}}
+.act-btn i{font-size:17px}
+.act-sep{width:1px;height:18px;background:var(--border);margin:0 4px}
+.act-spacer{flex:1}
+.del-btn{opacity:.35}
+.del-btn:hover{color:var(--red) !important;opacity:1}
+
+/* COMMENTS */
+.comments-panel{background:var(--lift);border-top:1px solid var(--border);display:none}
+.comment-entry{display:flex;gap:10px;padding:9px 14px;border-bottom:1px solid var(--border);align-items:flex-start}
+.comment-entry:last-child{border-bottom:none}
+.comment-body{flex:1}
+.comment-author{font-size:11px;font-weight:700;color:var(--acid);margin-right:6px}
+.comment-text{font-size:12px}
+.comment-ts{font-size:9px;color:var(--muted);margin-top:2px}
+.comment-input-row{display:flex;border-top:1px solid var(--border)}
+.comment-input{flex:1;background:var(--card);border:none;outline:none;font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--text);padding:10px 14px}
+.comment-input::placeholder{color:var(--muted)}
+.comment-submit{background:var(--acid);color:#000;border:none;font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:1px;padding:0 16px;cursor:pointer;transition:background .15s}
+.comment-submit:hover{background:var(--acid2)}
+
+/* PROFILE */
+.profile-page{padding:2rem}
+.profile-banner{height:110px;position:relative;overflow:hidden;margin-bottom:0;display:flex;align-items:flex-end;padding-bottom:1rem}
+.profile-banner-bg{position:absolute;inset:0;opacity:.1;background-size:20px 20px}
+.profile-banner-inner{display:flex;align-items:flex-end;gap:1.5rem;position:relative;z-index:1;width:100%}
+.profile-av-lg{width:76px;height:76px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;flex-shrink:0;border:3px solid var(--acid)}
+.profile-uname{font-family:'Bebas Neue',sans-serif;font-size:34px;letter-spacing:2px;color:var(--acid);line-height:1}
+.profile-realname{font-size:12px;color:var(--dim);margin-top:2px}
+.profile-bio{font-size:12px;color:var(--text2);margin-top:6px}
+.profile-stats{display:flex;gap:2rem;padding:1rem 0;border-bottom:1px solid var(--border);border-top:1px solid var(--border);margin-top:1rem}
+.pstat-n{font-family:'Bebas Neue',sans-serif;font-size:26px;color:var(--acid);line-height:1}
+.pstat-l{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--muted)}
+.profile-actions{display:flex;gap:8px;margin:1rem 0}
+.pf-btn{background:var(--acid);color:#000;border:none;font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:2px;padding:7px 20px;cursor:pointer;transition:background .15s}
+.pf-btn:hover{background:var(--acid2)}
+.pf-btn.following{background:none;color:var(--muted);border:1px solid var(--border)}
+.pf-edit{background:none;color:var(--muted);border:1px solid var(--border);font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:1px;padding:7px 14px;cursor:pointer;transition:all .15s}
+.pf-edit:hover{border-color:var(--acid);color:var(--acid)}
+.photo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin-top:12px}
+.photo-tile{aspect-ratio:1;overflow:hidden;position:relative;cursor:pointer}
+.photo-tile-inner{width:100%;height:100%;display:flex;align-items:center;justify-content:center;padding:10px;font-size:11px;color:var(--text2)}
+.photo-tile-overlay{position:absolute;inset:0;background:rgba(0,0,0,0);display:flex;align-items:center;justify-content:center;gap:1.5rem;color:#fff;font-size:12px;font-weight:700;transition:background .2s}
+.photo-tile:hover .photo-tile-overlay{background:rgba(0,0,0,.55)}
+
+/* EXPLORE */
+.explore-page{padding:2rem}
+.explore-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:2px}
+.explore-tile{aspect-ratio:1;overflow:hidden;position:relative;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.explore-tile:hover .photo-tile-overlay{background:rgba(0,0,0,.55)}
+
+/* MISC */
+.empty-state{text-align:center;padding:3rem;color:var(--muted)}
+.empty-state i{font-size:48px;display:block;margin-bottom:12px;color:var(--border)}
+.empty-state b{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:2px;color:var(--text);display:block;margin-bottom:6px}
+.toast{position:fixed;bottom:1.5rem;right:1.5rem;background:var(--acid);color:#000;font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:2px;padding:10px 20px;z-index:9000;opacity:0;transform:translateY(8px);transition:all .25s;pointer-events:none}
+.toast.show{opacity:1;transform:translateY(0)}
+.logout-btn{background:none;border:1px solid var(--border);color:var(--muted);font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:1px;padding:4px 10px;cursor:pointer;transition:all .15s}
+.logout-btn:hover{color:var(--red);border-color:var(--red)}
+.spinner{display:inline-block;width:18px;height:18px;border:2px solid var(--border);border-top-color:var(--acid);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+
+<!-- AUTH -->
+<div id="auth-screen">
+  <div class="auth-container">
+    <div class="auth-wordmark">PULSE</div>
+    <div class="auth-tagline">// raw social feed</div>
+    <div class="auth-panel">
+      <div class="auth-tab-row">
+        <div class="auth-tab active" id="tab-login" onclick="switchAuth('login')">Sign in</div>
+        <div class="auth-tab" id="tab-reg" onclick="switchAuth('register')">Register</div>
+      </div>
+      <div id="login-form">
+        <div class="field"><label>Username</label><input id="l-u" placeholder="priya_s" autocomplete="username"></div>
+        <div class="field"><label>Password</label><input id="l-p" type="password" placeholder="••••••••" autocomplete="current-password"></div>
+        <div class="auth-err" id="l-err"></div>
+        <button class="auth-submit" onclick="doLogin()">ACCESS <i class="ti ti-arrow-right" style="font-size:18px;vertical-align:-3px"></i></button>
+        <div class="demo-hint">Demo accounts — password: <b>demo1234</b><br><b>priya_s</b> · <b>arjunm</b> · <b>neha_r</b> · <b>karthik_v</b> · <b>shreyad</b></div>
+      </div>
+      <div id="reg-form" style="display:none">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <div class="field"><label>First name</label><input id="r-fn" placeholder="Priya"></div>
+          <div class="field"><label>Last name</label><input id="r-ln" placeholder="Sharma"></div>
+        </div>
+        <div class="field"><label>Username</label><input id="r-u" placeholder="priya_s"></div>
+        <div class="field"><label>Email</label><input id="r-e" type="email" placeholder="you@email.com"></div>
+        <div class="field"><label>Password</label><input id="r-p" type="password" placeholder="Min 6 chars"></div>
+        <div class="field"><label>Bio (optional)</label><input id="r-b" placeholder="Building things // 2026"></div>
+        <div class="auth-err" id="r-err"></div>
+        <button class="auth-submit" onclick="doRegister()">CREATE ACCOUNT</button>
+      </div>
+    </div>
+    <div class="auth-switch-row"><span id="sw-t">No account? </span><a onclick="switchAuth(authMode==='login'?'register':'login')" id="sw-l">Register →</a></div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <nav class="topbar">
+    <div class="topbar-logo">PULSE</div>
+    <div class="topbar-nav">
+      <button class="tbn active" id="nav-feed" onclick="showPage('feed')"><i class="ti ti-home"></i> Feed</button>
+      <button class="tbn" id="nav-explore" onclick="showPage('explore')"><i class="ti ti-compass"></i> Explore</button>
+      <button class="tbn" id="nav-profile" onclick="showPage('profile')"><i class="ti ti-user"></i> Profile</button>
+    </div>
+    <div class="topbar-right">
+      <button class="logout-btn" onclick="doLogout()">LOGOUT</button>
+      <div class="av" id="nav-av" style="width:32px;height:32px;font-size:11px;border:2px solid var(--border);cursor:pointer" onclick="showPage('profile')"></div>
+    </div>
+  </nav>
+
+  <div class="layout">
+    <aside class="left-rail">
+      <div style="margin-bottom:1.5rem">
+        <div class="rail-label">// Following</div>
+        <div id="rail-following"></div>
+      </div>
+      <div>
+        <div class="rail-label">// Suggestions</div>
+        <div id="rail-suggestions"></div>
+      </div>
+    </aside>
+
+    <main>
+      <div id="page-feed">
+        <div class="feed" style="padding-bottom:0">
+          <div class="compose-block">
+            <div class="compose-hdr"><i class="ti ti-terminal" style="font-size:13px"></i> NEW POST <b id="compose-label">// @you</b></div>
+            <textarea class="compose-ta" id="compose-text" placeholder="// what's happening..." maxlength="500" oninput="document.getElementById('char-ct').textContent=this.value.length"></textarea>
+            <div class="compose-footer"><span class="char-count"><span id="char-ct">0</span>/500</span><button class="tx-btn" onclick="createPost()"><i class="ti ti-send"></i> TRANSMIT</button></div>
+          </div>
+        </div>
+        <div class="feed" style="padding-top:4px" id="posts-container"></div>
+      </div>
+
+      <div id="page-explore" style="display:none">
+        <div class="explore-page">
+          <div style="font-family:'Bebas Neue',sans-serif;font-size:30px;letter-spacing:3px;color:var(--acid);margin-bottom:1.5rem;border-bottom:1px solid var(--border);padding-bottom:8px">// EXPLORE</div>
+          <div class="explore-grid" id="explore-grid"></div>
+        </div>
+      </div>
+
+      <div id="page-profile" style="display:none">
+        <div id="profile-content"></div>
+      </div>
+    </main>
+
+    <aside class="right-rail">
+      <div class="rail-label" style="margin-bottom:12px">// Trending</div>
+      <div class="trend-item"><div class="trend-tag">#WebDev2026</div><div class="trend-count">1,204 transmissions</div></div>
+      <div class="trend-item"><div class="trend-tag">#InternshipLife</div><div class="trend-count">845 transmissions</div></div>
+      <div class="trend-item"><div class="trend-tag">#Django</div><div class="trend-count">612 transmissions</div></div>
+      <div class="trend-item"><div class="trend-tag">#OpenSource</div><div class="trend-count">491 transmissions</div></div>
+      <div class="trend-item"><div class="trend-tag">#BuildInPublic</div><div class="trend-count">388 transmissions</div></div>
+      <div class="trend-item"><div class="trend-tag">#100DaysOfCode</div><div class="trend-count">275 transmissions</div></div>
+    </aside>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ══════════════════════════════
+   IN-MEMORY DATA STORE
+   No backend needed — all data lives in JS
+══════════════════════════════ */
+let DB = {
+  users: [
+    {id:1,username:'priya_s',first_name:'Priya',last_name:'Sharma',bio:'Django developer | Open source contributor',avatar_color:'#d85a30',password:'demo1234'},
+    {id:2,username:'arjunm',first_name:'Arjun',last_name:'Mehta',bio:'Full-stack dev | Node.js + React',avatar_color:'#0984e3',password:'demo1234'},
+    {id:3,username:'neha_r',first_name:'Neha',last_name:'Reddy',bio:'UI/UX + frontend | CSS wizard',avatar_color:'#fd79a8',password:'demo1234'},
+    {id:4,username:'karthik_v',first_name:'Karthik',last_name:'V',bio:'Backend engineering | Databases',avatar_color:'#6c5ce7',password:'demo1234'},
+    {id:5,username:'shreyad',first_name:'Shreya',last_name:'Das',bio:'ML engineer | Python enthusiast',avatar_color:'#00b894',password:'demo1234'},
+  ],
+  posts: [
+    {id:1,authorId:1,text:'Just deployed my first Django REST API! The feeling when all tests pass is unmatched. 🚀',createdAt:new Date(Date.now()-7200000).toISOString()},
+    {id:2,authorId:2,text:'Working on a mini social media app for my internship. Express.js + React. Any tips?',createdAt:new Date(Date.now()-14400000).toISOString()},
+    {id:3,authorId:4,text:'Database tip: normalize tables early. Adding foreign keys for users, posts, comments, and followers BEFORE writing routes saves so much headache later.',createdAt:new Date(Date.now()-21600000).toISOString()},
+    {id:4,authorId:3,text:'Open source contribution #12 merged today! Every PR teaches something new about collaboration and code review. 🎉',createdAt:new Date(Date.now()-86400000).toISOString()},
+    {id:5,authorId:5,text:'Just hit 91% accuracy on my sentiment analysis model. Python + scikit-learn. Months of work but so worth it!',createdAt:new Date(Date.now()-172800000).toISOString()},
+    {id:6,authorId:1,text:'Django signals are underrated. Used post_save to auto-create auth tokens on registration — so clean!',createdAt:new Date(Date.now()-259200000).toISOString()},
+  ],
+  comments: [
+    {id:1,postId:1,authorId:2,text:'Congrats! What did you build?',createdAt:new Date(Date.now()-6000000).toISOString()},
+    {id:2,postId:1,authorId:4,text:'Django is great, keep going!',createdAt:new Date(Date.now()-5400000).toISOString()},
+    {id:3,postId:2,authorId:5,text:'Use JWT for auth!',createdAt:new Date(Date.now()-12000000).toISOString()},
+    {id:4,postId:2,authorId:3,text:'Check out socket.io for real-time!',createdAt:new Date(Date.now()-10800000).toISOString()},
+    {id:5,postId:4,authorId:1,text:'Awesome achievement!',createdAt:new Date(Date.now()-80000000).toISOString()},
+  ],
+  likes: [
+    {postId:1,userId:2},{postId:1,userId:3},
+    {postId:2,userId:1},{postId:2,userId:3},{postId:2,userId:5},
+    {postId:3,userId:1},
+    {postId:4,userId:2},{postId:4,userId:4},{postId:4,userId:5},
+    {postId:5,userId:1},{postId:5,userId:3},
+  ],
+  follows: [
+    {followerId:1,followeeId:2},{followerId:1,followeeId:4},
+    {followerId:2,followeeId:1},{followerId:2,followeeId:3},
+    {followerId:3,followeeId:5},{followerId:4,followeeId:1},
+    {followerId:5,followeeId:2},{followerId:5,followeeId:3},
+  ],
+  nextId: {users:6, posts:7, comments:6},
+};
+
+let me = null; // logged-in user
+let currentTab = 'feed';
+let authMode = 'login';
+
+/* ── Persist to localStorage ── */
+function saveDB(){ try{ localStorage.setItem('pulse_db', JSON.stringify(DB)); }catch(e){} }
+function loadDB(){
+  try{
+    const s = localStorage.getItem('pulse_db');
+    if(s) DB = JSON.parse(s);
+  }catch(e){}
+}
+function saveSess(uid){ localStorage.setItem('pulse_uid', String(uid)); }
+function loadSess(){ return localStorage.getItem('pulse_uid'); }
+function clearSess(){ localStorage.removeItem('pulse_uid'); }
+
+/* ── Helpers ── */
+const COLORS=['#d4f500','#ff3b3b','#00c9ff','#ff7b00','#fd79a8','#6c5ce7','#00b894','#0984e3'];
+function userColor(u){ return u.avatar_color || COLORS[u.id % COLORS.length]; }
+function initials(u){ const f=u.first_name||'',l=u.last_name||''; return (f&&l)?(f[0]+l[0]).toUpperCase():u.username.slice(0,2).toUpperCase(); }
+function dn(u){ return ((u.first_name||'')+' '+(u.last_name||'')).trim()||u.username; }
+function timeAgo(d){
+  const s=(Date.now()-new Date(d))/1000;
+  if(s<60)return 'just now';
+  if(s<3600)return Math.floor(s/60)+'m ago';
+  if(s<86400)return Math.floor(s/3600)+'h ago';
+  return Math.floor(s/86400)+'d ago';
+}
+function escH(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function avEl(u, size, fs){
+  fs=fs||Math.floor(size*0.36);
+  const bg=userColor(u),fg=parseInt(bg.replace('#',''),16)>0x888888?'#000':'#fff';
+  return `<div class="av" style="width:${size}px;height:${size}px;font-size:${fs}px;background:${bg};color:${fg}">${initials(u)}</div>`;
+}
+
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+/* ── DB queries ── */
+function getUser(id){ return DB.users.find(u=>u.id===id); }
+function getUserByUsername(un){ return DB.users.find(u=>u.username===un); }
+function getPost(id){ return DB.posts.find(p=>p.id===id); }
+function likesCount(postId){ return DB.likes.filter(l=>l.postId===postId).length; }
+function isLiked(postId,userId){ return DB.likes.some(l=>l.postId===postId&&l.userId===userId); }
+function commentsForPost(postId){ return DB.comments.filter(c=>c.postId===postId); }
+function isFollowing(followerId,followeeId){ return DB.follows.some(f=>f.followerId===followerId&&f.followeeId===followeeId); }
+function followersCount(uid){ return DB.follows.filter(f=>f.followeeId===uid).length; }
+function followingCount(uid){ return DB.follows.filter(f=>f.followerId===uid).length; }
+function postsCount(uid){ return DB.posts.filter(p=>p.authorId===uid).length; }
+
+/* ── AUTH ── */
+function switchAuth(mode){
+  authMode=mode;
+  document.getElementById('login-form').style.display=mode==='login'?'':'none';
+  document.getElementById('reg-form').style.display=mode==='register'?'':'none';
+  document.getElementById('tab-login').classList.toggle('active',mode==='login');
+  document.getElementById('tab-reg').classList.toggle('active',mode==='register');
+  document.getElementById('sw-t').textContent=mode==='login'?'No account? ':'Have account? ';
+  document.getElementById('sw-l').textContent=mode==='login'?'Register →':'← Sign in';
+}
+
+function doLogin(){
+  const un=document.getElementById('l-u').value.trim();
+  const pw=document.getElementById('l-p').value;
+  const err=document.getElementById('l-err');
+  err.textContent='';
+  if(!un||!pw){err.textContent='// fill all fields';return;}
+  const user=DB.users.find(u=>u.username===un&&u.password===pw);
+  if(!user){err.textContent='// invalid username or password';return;}
+  me=user;saveSess(me.id);bootApp();
+}
+
+function doRegister(){
+  const un=document.getElementById('r-u').value.trim();
+  const em=document.getElementById('r-e').value.trim();
+  const pw=document.getElementById('r-p').value;
+  const fn=document.getElementById('r-fn').value.trim();
+  const ln=document.getElementById('r-ln').value.trim();
+  const bio=document.getElementById('r-b').value.trim();
+  const err=document.getElementById('r-err');
+  err.textContent='';
+  if(!un){err.textContent='// username is required';return;}
+  if(!em){err.textContent='// email is required';return;}
+  if(!pw){err.textContent='// password is required';return;}
+  if(pw.length<6){err.textContent='// password must be at least 6 characters';return;}
+  if(DB.users.find(u=>u.username===un)){err.textContent='// username already taken';return;}
+  const newUser={
+    id:DB.nextId.users++,
+    username:un,email:em,password:pw,
+    first_name:fn||un,last_name:ln,bio:bio,
+    avatar_color:COLORS[un.charCodeAt(0)%COLORS.length],
+  };
+  DB.users.push(newUser);
+  saveDB();
+  me=newUser;
+  saveSess(String(me.id));
+  bootApp();
+  setTimeout(()=>toast('// WELCOME TO PULSE'),400);
+}
+
+function doLogout(){
+  clearSess();me=null;
+  document.getElementById('app').style.display='none';
+  document.getElementById('auth-screen').style.display='';
+  document.getElementById('l-u').value='';
+  document.getElementById('l-p').value='';
+  switchAuth('login');
+}
+
+/* ── BOOT ── */
+function bootApp(){
+  document.getElementById('auth-screen').style.display='none';
+  document.getElementById('app').style.display='block';
+  // set up nav avatar
+  const nav=document.getElementById('nav-av');
+  const ac=userColor(me);
+  nav.style.background=ac;
+  nav.style.color=parseInt(ac.replace('#',''),16)>0x888888?'#000':'#fff';
+  nav.textContent=initials(me);
+  document.getElementById('compose-label').textContent='// @'+me.username;
+  // ensure all pages hidden first
+  ['feed','explore','profile'].forEach(p=>{
+    const el=document.getElementById('page-'+p);
+    if(el) el.style.display='none';
+  });
+  renderRails();
+  showPage('feed');
+}
+
+/* ── RAILS ── */
+function renderRails(){
+  const following=DB.users.filter(u=>u.id!==me.id&&isFollowing(me.id,u.id));
+  const suggestions=DB.users.filter(u=>u.id!==me.id&&!isFollowing(me.id,u.id)).slice(0,5);
+  const fl=document.getElementById('rail-following');
+  fl.innerHTML=following.length
+    ?following.map(u=>`<div class="rail-user" onclick="openProfile('${u.username}')">${avEl(u,26,10)}<div class="rail-uname">${u.username}</div></div>`).join('')
+    :`<div style="color:var(--muted);font-size:11px">// nobody yet</div>`;
+  const sl=document.getElementById('rail-suggestions');
+  sl.innerHTML=suggestions.map(u=>`
+    <div class="rail-user">
+      ${avEl(u,26,10)}
+      <div style="flex:1"><div class="rail-uname">${u.username}</div></div>
+      <button class="follow-pill" id="fpill-${u.id}" onclick="toggleFollow(${u.id})">${isFollowing(me.id,u.id)?'✓':'+'}</button>
+    </div>`).join('');
+}
+
+function toggleFollow(uid){
+  const idx=DB.follows.findIndex(f=>f.followerId===me.id&&f.followeeId===uid);
+  if(idx>-1){DB.follows.splice(idx,1);}
+  else{DB.follows.push({followerId:me.id,followeeId:uid});}
+  saveDB();
+  renderRails();
+  const u=getUser(uid);
+  toast(isFollowing(me.id,uid)?`// FOLLOWING @${u.username}`:`// UNFOLLOWED @${u.username}`);
+  // refresh profile follow button if visible
+  const pb=document.getElementById(`pfbtn-${uid}`);
+  if(pb){const f=isFollowing(me.id,uid);pb.textContent=f?'UNFOLLOW':'FOLLOW';pb.className=`pf-btn${f?' following':''}`;}
+}
+
+/* ── FEED ── */
+function loadFeed(){
+  const followingIds=DB.follows.filter(f=>f.followerId===me.id).map(f=>f.followeeId);
+  const ids=[me.id,...followingIds];
+  // show own + following posts; fallback to ALL posts so new users see content
+  let posts=DB.posts.filter(p=>ids.includes(p.authorId)).sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
+  if(!posts.length){
+    posts=DB.posts.slice().sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
+  }
+  const c=document.getElementById('posts-container');
+  if(!c) return;
+  if(!posts.length){
+    c.innerHTML='<div class="empty-state"><i class="ti ti-radio-off"></i><b>NO SIGNAL</b><span style="font-size:12px">Be the first to post!</span></div>';
+    return;
+  }
+  c.innerHTML=posts.map((p,i)=>renderPost(p,i)).join('');
+}
+
+/* ── POST CARD ── */
+function renderPost(p,i=0){
+  const u=getUser(p.authorId);
+  const liked=isLiked(p.id,me.id);
+  const lc=likesCount(p.id);
+  const cc=commentsForPost(p.id).length;
+  const isOwn=p.authorId===me.id;
+  const ac=userColor(u);
+  return `<div class="post" style="animation-delay:${i*0.04}s" id="post-${p.id}">
+    <div class="post-meta">
+      <div class="post-user" onclick="openProfile('${u.username}')">${avEl(u,34,12)}
+        <div><div class="post-handle">@${u.username}</div><div class="post-ts">${timeAgo(p.createdAt)}</div></div>
+      </div>
+    </div>
+    <div class="post-body">${escH(p.text)}</div>
+    <div class="accent-bar" style="background:linear-gradient(90deg,${ac}55,transparent)"></div>
+    <div class="post-actions">
+      <button class="act-btn${liked?' liked':''}" id="lb-${p.id}" onclick="toggleLike(${p.id})">
+        <i class="ti ti-heart${liked?'-filled':''}"></i><span id="lc-${p.id}">${lc}</span>
+      </button>
+      <div class="act-sep"></div>
+      <button class="act-btn" onclick="toggleComments(${p.id})"><i class="ti ti-message"></i><span id="cc-${p.id}">${cc}</span></button>
+      <div class="act-spacer"></div>
+      ${isOwn?`<button class="act-btn del-btn" onclick="deletePost(${p.id})" title="Delete"><i class="ti ti-trash"></i></button>`:''}
+    </div>
+    <div class="comments-panel" id="cpanel-${p.id}">
+      <div id="clist-${p.id}">${commentsForPost(p.id).map(renderComment).join('')}</div>
+      <div class="comment-input-row">
+        <input class="comment-input" id="ci-${p.id}" placeholder="// add signal..." onkeydown="if(event.key==='Enter')submitComment(${p.id})">
+        <button class="comment-submit" onclick="submitComment(${p.id})">TX</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderComment(c){
+  const u=getUser(c.authorId);
+  return `<div class="comment-entry" id="comment-${c.id}">
+    ${avEl(u,24,9)}
+    <div class="comment-body"><span class="comment-author">@${u.username}</span><span class="comment-text">${escH(c.text)}</span><div class="comment-ts">${timeAgo(c.createdAt)}</div></div>
+  </div>`;
+}
+
+function toggleLike(postId){
+  const idx=DB.likes.findIndex(l=>l.postId===postId&&l.userId===me.id);
+  if(idx>-1)DB.likes.splice(idx,1);
+  else DB.likes.push({postId,userId:me.id});
+  saveDB();
+  const liked=isLiked(postId,me.id);
+  const btn=document.getElementById(`lb-${postId}`);
+  btn.classList.toggle('liked',liked);
+  btn.querySelector('i').className=`ti ti-heart${liked?'-filled':''}`;
+  document.getElementById(`lc-${postId}`).textContent=likesCount(postId);
+}
+
+function toggleComments(postId){
+  const p=document.getElementById(`cpanel-${postId}`);
+  const open=p.style.display!=='block';
+  p.style.display=open?'block':'none';
+  if(open)document.getElementById(`ci-${postId}`)?.focus();
+}
+
+function submitComment(postId){
+  const inp=document.getElementById(`ci-${postId}`);
+  if(!inp||!inp.value.trim())return;
+  const c={id:DB.nextId.comments++,postId,authorId:me.id,text:inp.value.trim(),createdAt:new Date().toISOString()};
+  DB.comments.push(c);saveDB();
+  inp.value='';
+  document.getElementById(`clist-${postId}`).insertAdjacentHTML('beforeend',renderComment(c));
+  const cc=document.getElementById(`cc-${postId}`);
+  if(cc)cc.textContent=commentsForPost(postId).length;
+}
+
+function createPost(){
+  const ta=document.getElementById('compose-text');
+  if(!ta.value.trim())return;
+  const p={id:DB.nextId.posts++,authorId:me.id,text:ta.value.trim(),createdAt:new Date().toISOString()};
+  DB.posts.unshift(p);saveDB();
+  ta.value='';document.getElementById('char-ct').textContent='0';
+  const c=document.getElementById('posts-container');
+  c.insertAdjacentHTML('afterbegin',renderPost(p,0));
+  toast('// TRANSMITTED');
+}
+
+function deletePost(postId){
+  if(!confirm('Delete this transmission?'))return;
+  DB.posts=DB.posts.filter(p=>p.id!==postId);
+  DB.comments=DB.comments.filter(c=>c.postId!==postId);
+  DB.likes=DB.likes.filter(l=>l.postId!==postId);
+  saveDB();
+  document.getElementById(`post-${postId}`)?.remove();
+  toast('// DELETED');
+}
+
+/* ── PAGES ── */
+function showPage(page){
+  currentTab=page;
+  ['feed','explore','profile'].forEach(p=>{
+    const el=document.getElementById('page-'+p);
+    if(el) el.style.display=p===page?'block':'none';
+    const nb=document.getElementById('nav-'+p);
+    if(nb) nb.classList.toggle('active',p===page);
+  });
+  if(page==='feed') loadFeed();
+  else if(page==='explore') loadExplore();
+  else if(page==='profile') loadProfile(me?me.username:'');
+}
+
+function openProfile(username){ showPage('profile'); loadProfile(username); }
+
+/* ── EXPLORE ── */
+function loadExplore(){
+  const posts=[...DB.posts].sort((a,b)=>likesCount(b.id)-likesCount(a.id));
+  const g=document.getElementById('explore-grid');
+  g.innerHTML=posts.map(p=>{
+    const u=getUser(p.authorId),c=userColor(u);
+    return `<div class="explore-tile" style="background:${c}20;border:1px solid ${c}30">
+      <div style="padding:10px;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center">
+        ${avEl(u,28,10)}
+        <div style="font-size:10px;color:var(--text2);overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical">${escH(p.text)}</div>
+      </div>
+      <div class="photo-tile-overlay">
+        <span><i class="ti ti-heart-filled"></i> ${likesCount(p.id)}</span>
+        <span><i class="ti ti-message"></i> ${commentsForPost(p.id).length}</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ── PROFILE ── */
+function loadProfile(username){
+  const cont=document.getElementById('profile-content');
+  const u=getUserByUsername(username);
+  if(!u){
+    cont.innerHTML='<div class="empty-state"><i class="ti ti-user-off"></i><b>NOT FOUND</b></div>';
+    return;
+  }
+  const isMe=u.id===me.id;
+  const ac=userColor(u);
+  const fg=parseInt(ac.replace('#',''),16)>0x888888?'#000':'#fff';
+  const userPosts=[...DB.posts]
+    .filter(p=>p.authorId===u.id)
+    .sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
+  const pat=`url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20'%3E%3Crect width='1' height='1' fill='${encodeURIComponent(ac)}'/%3E%3C/svg%3E")`;
+  const fol=isFollowing(me.id,u.id);
+
+  /* Build grid tiles separately to keep nesting clean */
+  let gridHTML='';
+  if(!userPosts.length){
+    gridHTML=`<div class="empty-state" style="grid-column:1/-1">
+      <i class="ti ti-radio"></i>
+      <b>NO TRANSMISSIONS</b>
+      <span style="font-size:12px">${isMe?'Write something above!':'Nothing yet.'}</span>
+    </div>`;
+  } else {
+    userPosts.forEach(p=>{
+      gridHTML+=`<div class="photo-tile" style="background:${ac}18;border:1px solid ${ac}25">
+        <div class="photo-tile-inner" style="text-align:center">${escH(p.text)}</div>
+        <div class="photo-tile-overlay">
+          <span><i class="ti ti-heart-filled"></i> ${likesCount(p.id)}</span>
+          <span><i class="ti ti-message"></i> ${commentsForPost(p.id).length}</span>
+        </div>
+      </div>`;
+    });
+  }
+
+  cont.innerHTML=`<div class="profile-page">
+    <div class="profile-banner">
+      <div class="profile-banner-bg" style="background-image:${pat}"></div>
+      <div class="profile-banner-inner">
+        <div class="profile-av-lg" style="background:${ac};color:${fg};border-color:${ac}">${initials(u)}</div>
+        <div>
+          <div class="profile-uname">@${escH(u.username)}</div>
+          ${dn(u)!==u.username?`<div class="profile-realname">${escH(dn(u))}</div>`:''}
+          ${u.bio?`<div class="profile-bio">${escH(u.bio)}</div>`:''}
+        </div>
+      </div>
+    </div>
+    <div class="profile-stats">
+      <div class="pstat"><div class="pstat-n" style="color:${ac}">${postsCount(u.id)}</div><div class="pstat-l">posts</div></div>
+      <div class="pstat"><div class="pstat-n" style="color:${ac}">${followersCount(u.id)}</div><div class="pstat-l">followers</div></div>
+      <div class="pstat"><div class="pstat-n" style="color:${ac}">${followingCount(u.id)}</div><div class="pstat-l">following</div></div>
+    </div>
+    <div class="profile-actions">
+      ${isMe
+        ?`<button class="pf-edit" onclick="doLogout()">LOGOUT</button>`
+        :`<button class="pf-btn${fol?' following':''}" id="pfbtn-${u.id}"
+            onclick="toggleFollow(${u.id})"
+            style="${fol?'':'background:'+ac+';color:'+fg}"
+          >${fol?'UNFOLLOW':'FOLLOW'}</button>`
+      }
+    </div>
+    <div class="photo-grid">${gridHTML}</div>
+  </div>`;
+}
+
+/* ── KEYBOARD SHORTCUTS ── */
+document.getElementById('l-p').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+
+/* ── INIT ── */
+loadDB();
+const savedUid=loadSess();
+if(savedUid){
+  const u=DB.users.find(x=>String(x.id)===String(savedUid));
+  if(u){me=u;bootApp();}
+}
+</script>
+</body>
+</html>
